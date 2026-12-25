@@ -444,6 +444,10 @@ function loadOverlay() {
 
 function refreshOverlay() {
   var on = session.state.enabled;
+  if (!overlayLoaded) {
+    if (on) loadOverlay();
+    return;
+  }
   overlay.setClickable(on && prefBool("dragToPan"));
   if (on) overlay.show();
   else overlay.hide();
@@ -894,14 +898,10 @@ session.onError(function (message) {
   refreshOverlay();
 });
 
-event.on("iina.window-loaded", function () {
-  loadOverlay();
-});
-
 event.on("iina.plugin-overlay-loaded", function () {
   overlayLoaded = true;
   registerOverlayHandlers();
-  pushOverlayState();
+  refreshOverlay();
 });
 
 event.on("iina.file-loaded", onFileLoaded);
